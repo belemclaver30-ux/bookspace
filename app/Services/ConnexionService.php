@@ -45,7 +45,9 @@ class ConnexionService
             RateLimiter::hit($cleIp, 60);
             RateLimiter::hit($cleNumero, 3600);
 
-            throw ValidationException::withMessages(['telephone' => 'Numéro ou mot de passe incorrect.']);
+            throw ValidationException::withMessages(['telephone' => $user?->compte_provisoire
+                ? "Ce numéro n'a pas encore de mot de passe. Choisissez-en un avec « Mot de passe oublié »."
+                : 'Numéro ou mot de passe incorrect.']);
         }
 
         if (! $user->actif) {

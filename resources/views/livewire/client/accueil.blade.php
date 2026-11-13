@@ -7,7 +7,7 @@
             </div>
             <x-cloche data-visite="cloche" />
         </div>
-        <label data-visite="recherche" class="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 text-slate-500">
+        <label data-visite="recherche" class="flex min-[900px]:max-w-xl items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 text-slate-500">
             <x-icone nom="recherche" />
             <span class="sr-only">Chercher un espace</span>
             <input type="search" wire:model.live.debounce.400ms="q" placeholder="Chercher un espace..."
@@ -50,15 +50,17 @@
             {{ $total }} espace{{ $total > 1 ? 's' : '' }} trouvé{{ $total > 1 ? 's' : '' }}
         </div>
 
-        @forelse ($espaces as $espace)
-            <x-carte-espace :espace="$espace" wire:key="espace-{{ $espace->id }}" :data-visite="$loop->first ? 'espace' : null" />
-        @empty
-            <x-vide titre="Aucun espace" sous-titre="Essayez d'élargir votre recherche." />
-        @endforelse
+        <div class="grid min-[900px]:grid-cols-2 min-[900px]:gap-5 xl:grid-cols-3">
+            @forelse ($espaces as $espace)
+                <x-carte-espace :espace="$espace" class="min-[900px]:mb-0" wire:key="espace-{{ $espace->id }}" :data-visite="$loop->first ? 'espace' : null" />
+            @empty
+                <x-vide titre="Aucun espace" sous-titre="Essayez d'élargir votre recherche." class="min-[900px]:col-span-full" />
+            @endforelse
+        </div>
 
         @if ($reste)
             <button type="button" wire:click="voirPlus" wire:loading.attr="disabled"
-                    class="mt-2 w-full rounded-xl border-[1.5px] border-slate-200 bg-white px-4 py-3 text-[13px] font-bold text-brand">
+                    class="mt-4 w-full rounded-xl border-[1.5px] min-[900px]:mx-auto min-[900px]:block min-[900px]:max-w-xs border-slate-200 bg-white px-4 py-3 text-[13px] font-bold text-brand">
                 <span wire:loading.remove wire:target="voirPlus">Voir plus d'espaces</span>
                 <span wire:loading wire:target="voirPlus">Chargement…</span>
             </button>

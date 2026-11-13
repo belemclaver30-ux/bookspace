@@ -3,9 +3,9 @@
 namespace Tests\Feature\Web;
 
 use App\Livewire\Client\Accueil;
+use App\Livewire\Client\EspaceFiche;
 use App\Livewire\Client\Paiement;
 use App\Livewire\Client\ReservationDetail;
-use App\Livewire\Client\Reserver;
 use App\Livewire\Notifications;
 use App\Models\Espace;
 use App\Models\Reservation;
@@ -62,22 +62,26 @@ class ParcoursClientTest extends TestCase
         $publie = Espace::factory()->create(['nom' => 'Studio Harmonie']);
         $cache = Espace::factory()->enAttente()->create();
 
-        $this->get("/espaces/{$publie->id}")->assertOk()->assertSee('Studio Harmonie')->assertSee('Réserver maintenant');
+        $this->get("/espaces/{$publie->id}")->assertOk()->assertSee('Studio Harmonie')->assertSee('Choisir votre créneau');
         $this->get("/espaces/{$cache->id}")->assertNotFound();
-        $this->get("/espaces/{$cache->id}/reserver")->assertNotFound();
+
+        // L'ancienne adresse « réserver » mène à la section créneaux de la page.
+        $this->get("/espaces/{$publie->id}/reserver")->assertRedirect("/espaces/{$publie->id}#reserver");
     }
 
     public function test_parcours_reservation_paiement_confirmation(): void
     {
         $espace = Espace::factory()->create(['tarif_horaire' => 5000]);
 
-        Livewire::test(Reserver::class, ['espace' => $espace])
+        $page = Livewire::test(EspaceFiche::class, ['espace' => $espace])
             ->assertSee('10:00')
             ->call('choisirDuree', 2)
             ->call('choisirCreneau', '10:00')
             ->assertSet('creneau', '10:00')
             ->call('reserver')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSet('etapePaiement', 'paiement')
+            ->assertSee("Paiement de l'acompte", false);
 
         $reservation = Reservation::firstOrFail();
         $this->assertSame('en_attente', $reservation->statut);
@@ -86,7 +90,20 @@ class ParcoursClientTest extends TestCase
         $this->assertEquals(3000, $reservation->montant_acompte); // 30 %
         $this->assertTrue($reservation->date_debut->equalTo(CarbonImmutable::tomorrow()->setTime(10, 0)));
 
-        // Paiement (driver fake → validé immédiatement).
+        // Paiement dans la fenêtre de la page (driver fake → validé immédiatement).
+        $page->call('payer')->assertSet('etapePaiement', 'payee')->assertSee('Réservation envoyée et confirmée');
+        $this->assertSame('confirmee', $reservation->fresh()->statut);
+        $this->get("/reservations/{$reservation->id}/confirmation")->assertOk()->assertSee('Réservation confirmée');
+        $this->get("/reservations/{$reservation->id}/paiement")->assertRedirect("/reservations/{$reservation->id}/confirmation");
+    }
+
+    /** L'écran de paiement d'une réservation reste disponible (reprise depuis « Mes réservations »). */
+    public function test_paiement_depuis_l_ecran_de_la_reservation(): void
+    {
+        $reservation = Reservation::factory()->create([
+            'client_id' => $this->client->id, 'statut' => 'en_attente', 'prix_total' => 10000, 'montant_acompte' => 3000,
+        ]);
+
         Livewire::test(Paiement::class, ['reservation' => $reservation])
             ->assertSee('3 000 FCFA')
             ->call('payer')
@@ -106,7 +123,7 @@ class ParcoursClientTest extends TestCase
             'date_debut' => $debut, 'date_fin' => $debut->addHours(2),
         ]);
 
-        Livewire::test(Reserver::class, ['espace' => $espace])
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])
             ->call('choisirCreneau', '10:00')
             ->assertSet('creneau', null)
             ->call('reserver')
@@ -120,13 +137,13 @@ class ParcoursClientTest extends TestCase
     {
         $espace = Espace::factory()->create();
 
-        Livewire::test(Reserver::class, ['espace' => $espace])
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])
             ->set('date', CarbonImmutable::yesterday()->toDateString())
             ->set('creneau', '10:00')
             ->call('reserver')
             ->assertHasErrors('date_debut');
 
-        Livewire::test(Reserver::class, ['espace' => $espace])
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])
             ->set('duree', 500)
             ->set('creneau', '10:00')
             ->call('reserver')

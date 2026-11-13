@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Écran de confirmation après paiement de l'acompte. */
-#[Layout('components.layouts.ecran', ['fond' => 'bg-white'])]
+#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'etroit' => true])]
 #[Title('Réservation confirmée')]
 class Confirmation extends Component
 {

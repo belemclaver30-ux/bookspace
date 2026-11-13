@@ -86,22 +86,26 @@ class VisiteGuidee extends Component
             [
                 'titre' => 'Vos réservations',
                 'texte' => 'Payez l’acompte par Mobile Money, suivez vos réservations, demandez un report ou une annulation, et laissez un avis.',
-                'cibles' => ['nav-reservations'],
+                'cibles' => ['nav-reservations', 'menu'],
+                'menu' => true,
             ],
             [
                 'titre' => 'Échangez avec le gérant',
                 'texte' => 'Une question sur votre créneau ? Écrivez directement au gérant depuis votre réservation.',
-                'cibles' => ['nav-messages'],
+                'cibles' => ['nav-messages', 'menu'],
+                'menu' => true,
             ],
             [
                 'titre' => 'Restez informé',
                 'texte' => 'Confirmations, rappels avant votre créneau et réponses des gérants arrivent ici — et par SMS.',
-                'cibles' => ['nav-notifications', 'cloche'],
+                'cibles' => ['nav-notifications', 'cloche', 'menu'],
+                'menu' => true,
             ],
             [
                 'titre' => 'Votre profil',
                 'texte' => 'Retrouvez vos favoris, réglez vos SMS et contactez l’aide si besoin. Vous pourrez y revoir cette visite.',
-                'cibles' => ['nav-profil'],
+                'cibles' => ['nav-profil', 'menu'],
+                'menu' => true,
             ],
             [
                 'titre' => 'C’est parti !',

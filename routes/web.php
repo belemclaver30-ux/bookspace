@@ -42,6 +42,11 @@ Route::middleware('guest')->group(function () {
 Route::view('conditions', 'legal.conditions')->name('conditions');
 Route::view('confidentialite', 'legal.confidentialite')->name('confidentialite');
 
+// ─── Page d'un espace (publique : vitrine, choix du créneau, réservation, paiement) ─
+// La confirmation demande un compte client (EspaceFiche renvoie vers la connexion).
+Route::get('espaces/{espace}', Client\EspaceFiche::class)->name('espaces.fiche');
+Route::redirect('espaces/{espace}/reserver', '/espaces/{espace}#reserver')->name('espaces.reserver');
+
 // ─── Authentifié ─────────────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
     Route::post('deconnexion', function (Request $request) {
@@ -53,7 +58,6 @@ Route::middleware('auth')->group(function () {
     })->name('deconnexion');
 
     // Commun à tous les rôles
-    Route::get('espaces/{espace}', Client\EspaceFiche::class)->name('espaces.fiche');
     Route::get('notifications', Notifications::class)->name('notifications');
     Route::get('profil', Profil::class)->name('profil');
     Route::get('profil/preferences', Preferences::class)->name('profil.preferences');
@@ -78,7 +82,6 @@ Route::middleware('auth')->group(function () {
     // ─── Client ──────────────────────────────────────────────────────────────
     Route::middleware('role:client')->group(function () {
         Route::get('app', Client\Accueil::class)->name('accueil');
-        Route::get('espaces/{espace}/reserver', Client\Reserver::class)->name('espaces.reserver');
         Route::get('reservations', Client\MesReservations::class)->name('reservations');
         Route::get('reservations/{reservation}', Client\ReservationDetail::class)->name('reservations.detail');
         Route::get('reservations/{reservation}/paiement', Client\Paiement::class)->name('reservations.paiement');

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Auth;
 
+use App\Livewire\Concerns\RetourApresConnexion;
 use App\Models\User;
 use App\Services\InscriptionService;
 use Illuminate\Support\Facades\Auth;
@@ -12,10 +13,12 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /** Création d'un compte client ou gérant (TDR §5.1). */
-#[Layout('components.layouts.ecran', ['fond' => 'bg-white'])]
+#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'vitrine' => true])]
 #[Title('Créer un compte')]
 class Inscription extends Component
 {
+    use RetourApresConnexion;
+
     #[Url]
     public string $role = 'client';
 
@@ -40,6 +43,8 @@ class Inscription extends Component
 
     public function mount(): void
     {
+        $this->memoriserRetour();
+
         if (! in_array($this->role, ['client', 'gerant'], true)) {
             $this->role = 'client';
         }
@@ -68,7 +73,7 @@ class Inscription extends Component
         Auth::login($user, remember: true);
         session()->regenerate();
 
-        return $this->redirect($user->accueil());
+        return $this->redirigerApresConnexion($user);
     }
 
     public function render()

@@ -15,7 +15,7 @@ use RuntimeException;
  * la page de paiement hébergée (Yenga) ; à son retour, l'écran sonde le statut
  * jusqu'à réception du webhook de confirmation.
  */
-#[Layout('components.layouts.ecran')]
+#[Layout('components.layouts.ecran', ['etroit' => true])]
 #[Title("Paiement de l'acompte")]
 class Paiement extends Component
 {
@@ -60,7 +60,7 @@ class Paiement extends Component
             return $this->redirect("/reservations/{$this->reservation->id}/confirmation");
         }
 
-        $lien = $this->lienPaiement();
+        $lien = $paiements->lienHeberge($this->reservation->paiement()->first());
 
         if (! $lien) {
             throw ValidationException::withMessages([
@@ -120,15 +120,6 @@ class Paiement extends Component
             'r' => $this->reservation,
             'paiementEnCours' => $paiement?->statut === 'en_cours',
         ]);
-    }
-
-    /** Lien de la page de paiement hébergée, tant que le paiement est en cours. */
-    private function lienPaiement(): ?string
-    {
-        $paiement = $this->reservation->paiement()->first();
-        $lien = $paiement?->statut === 'en_cours' ? ($paiement->payload['demande']['instructions'] ?? null) : null;
-
-        return is_string($lien) && str_starts_with($lien, 'https://') ? $lien : null;
     }
 
     private function suite(Reservation $reservation): string

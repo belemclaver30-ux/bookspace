@@ -428,7 +428,7 @@ class CompteTest extends TestCase
         Livewire::actingAs($user)->test(EspaceFiche::class, ['espace' => $espace])
             ->assertSee('Ajouter aux favoris')
             ->call('basculerFavori')
-            ->assertSee('Retirer des favoris');
+            ->assertSee('Dans mes favoris');
 
         $this->actingAs($user)->get('/profil/favoris')->assertOk()->assertSee('Studio Harmonie');
         $this->actingAs($user)->get('/profil')->assertSeeInOrder(['>1<', '>favori<'], false);

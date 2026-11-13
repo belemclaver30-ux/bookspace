@@ -15,7 +15,7 @@ use RuntimeException;
  * principe que `Paiement` pour une réservation ponctuelle : un seul versement
  * Mobile Money confirme toutes les séances du pack d'un coup.
  */
-#[Layout('components.layouts.ecran')]
+#[Layout('components.layouts.ecran', ['etroit' => true])]
 #[Title("Paiement de l'acompte")]
 class AbonnementPaiement extends Component
 {

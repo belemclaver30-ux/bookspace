@@ -1,7 +1,7 @@
 // Visite guidée du nouvel utilisateur (composant Livewire VisiteGuidee).
 // Chaque étape vise un élément `data-visite="…"` : le premier visible parmi
-// `cibles` est mis en lumière (barre latérale sur ordinateur, barre basse ou
-// bouton menu sur mobile) ; sans cible visible, la bulle est centrée.
+// `cibles` est mis en lumière (barre latérale sur ordinateur, tiroir ou bouton
+// menu sur mobile) ; sans cible visible, la bulle est centrée.
 
 const MARGE = 16; // distance minimale aux bords de l'écran
 const HALO = 6; // espace autour de l'élément mis en lumière
@@ -67,7 +67,7 @@ export function visiteGuidee(etapes) {
         },
 
         /**
-         * Sur mobile, la navigation du back-office est dans un tiroir : on
+         * Sur mobile, la navigation (client et back-office) est dans un tiroir : on
          * l'ouvre le temps des étapes qui présentent ses entrées.
          */
         async basculerMenu(ouvrir) {

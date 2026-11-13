@@ -10,10 +10,11 @@
         @endforeach
     </div>
 
-    <div class="flex-1 px-5 pb-6 pt-4" wire:loading.class="opacity-50" wire:target="filtrer">
+    <div class="flex-1 px-5 pb-6 pt-4 lg:px-8 lg:pt-6" wire:loading.class="opacity-50" wire:target="filtrer">
+        <div class="grid min-[900px]:grid-cols-2 min-[900px]:gap-4 xl:grid-cols-3">
         @forelse ($reservations as $r)
             <a href="/reservations/{{ $r->id }}{{ $r->statut === 'en_attente' ? '/paiement' : '' }}" wire:key="resa-{{ $r->id }}"
-               class="mb-3 block rounded-2xl bg-white p-4 shadow-carte-lg">
+               class="mb-3 block rounded-2xl bg-white p-4 shadow-carte-lg min-[900px]:mb-0">
                 <div class="mb-2 flex items-start justify-between gap-3">
                     <div class="min-w-0">
                         <div class="truncate text-[15px] font-bold text-brand-dark">{{ $r->espace?->nom ?? 'Espace' }}</div>
@@ -44,12 +45,13 @@
                 @endif
             </a>
         @empty
-            <x-vide titre="Aucune réservation" sous-titre="Réservez un espace depuis l'accueil." />
+            <x-vide titre="Aucune réservation" sous-titre="Réservez un espace depuis l'accueil." class="col-span-full" />
         @endforelse
+        </div>
 
         @if ($reste)
             <button type="button" wire:click="voirPlus"
-                    class="mt-2 w-full rounded-xl border-[1.5px] border-slate-200 bg-white px-4 py-3 text-[13px] font-bold text-brand">
+                    class="mt-4 w-full rounded-xl border-[1.5px] border-slate-200 bg-white px-4 py-3 text-[13px] font-bold text-brand min-[900px]:mx-auto min-[900px]:block min-[900px]:max-w-xs">
                 Voir plus de réservations
             </button>
         @endif

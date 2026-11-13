@@ -27,6 +27,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'compte_provisoire',
         'avatar',
         'actif',
         'derniere_connexion_at',
@@ -46,10 +47,22 @@ class User extends Authenticatable
             'derniere_connexion_at' => 'datetime',
             'password' => 'hashed',
             'actif' => 'boolean',
+            'compte_provisoire' => 'boolean',
             'notif_sms' => 'boolean',
             'notif_rappels' => 'boolean',
             'visite_terminee_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Compte préparé lors d'une réservation sans compte : choisir un mot de
+        // passe (finalisation, « mot de passe oublié »…) en fait un compte complet.
+        static::updating(function (User $user) {
+            if ($user->isDirty('password') && $user->compte_provisoire) {
+                $user->compte_provisoire = false;
+            }
+        });
     }
 
     // ─── Rôles ───────────────────────────────────────────────────────────────

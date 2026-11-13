@@ -4,6 +4,8 @@ namespace Tests\Feature\Web;
 
 use App\Livewire\Auth\Connexion;
 use App\Livewire\Auth\Inscription;
+use App\Livewire\Client\EspaceFiche;
+use App\Models\Espace;
 use App\Models\Gerant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -146,6 +148,94 @@ class AuthWebTest extends TestCase
 
         $this->assertDatabaseHas('users', ['telephone' => '+22670000001', 'role' => 'client']);
         $this->assertAuthenticated();
+    }
+
+    /** Page publique d'un espace → « Confirmer » → connexion → retour sur la page avec le créneau choisi. */
+    public function test_espace_choisi_avant_connexion_ramene_sur_sa_page_avec_le_creneau(): void
+    {
+        $espace = Espace::factory()->create(['nom' => 'Studio Choisi']);
+        User::factory()->client()->create(['telephone' => '+22670000001']);
+        $demain = now()->addDay()->toDateString();
+
+        $this->get('/')->assertSee("/espaces/{$espace->id}", false);
+        $this->get("/espaces/{$espace->id}")->assertOk()->assertSee('Studio Choisi')->assertSee('Choisir votre créneau');
+
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])
+            ->call('choisirCreneau', '10:00')
+            ->call('seConnecter')
+            ->assertRedirect('/connexion');
+
+        $retour = "/espaces/{$espace->id}?date={$demain}&duree=1&creneau=10%3A00#reserver";
+        $this->assertSame(url($retour), session('url.intended'));
+        $this->get('/connexion')->assertSee('Connectez-vous pour réserver')->assertSee('Studio Choisi');
+
+        Livewire::test(Connexion::class)
+            ->set('telephone', '+22670000001')
+            ->set('password', 'password')
+            ->call('connecter')
+            ->assertRedirect(url($retour));
+    }
+
+    public function test_espace_choisi_avant_inscription_ramene_sur_sa_page(): void
+    {
+        $espace = Espace::factory()->create();
+
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])
+            ->call('choisirCreneau', '10:00')
+            ->call('seConnecter')
+            ->assertRedirect('/connexion');
+        $retour = session('url.intended');
+        $this->assertStringContainsString("/espaces/{$espace->id}?", $retour);
+
+        Livewire::test(Inscription::class)
+            ->set('name', 'Konan Marcel')
+            ->set('telephone', '+226 70 00 00 01')
+            ->set('password', 'motdepasse')
+            ->set('accepte', true)
+            ->call('inscrire')
+            ->assertHasNoErrors()
+            ->assertRedirect($retour);
+    }
+
+    /** « Se connecter » / « Créer un compte » de l'en-tête d'une page d'espace : retour sur cette page. */
+    public function test_lien_connexion_de_la_page_espace_ramene_sur_l_espace(): void
+    {
+        $espace = Espace::factory()->create();
+        User::factory()->client()->create(['telephone' => '+22670000001']);
+
+        $this->get("/espaces/{$espace->id}")->assertSee("/connexion?retour=%2Fespaces%2F{$espace->id}", false);
+
+        Livewire::withQueryParams(['retour' => "/espaces/{$espace->id}"])->test(Connexion::class)
+            ->set('telephone', '+22670000001')
+            ->set('password', 'password')
+            ->call('connecter')
+            ->assertRedirect(url("/espaces/{$espace->id}"));
+
+        // Une adresse hors des pages d'espace est ignorée (pas de redirection vers un autre site).
+        auth()->logout();
+        session()->forget('url.intended');
+        Livewire::withQueryParams(['retour' => 'https://exemple.com'])->test(Inscription::class)
+            ->set('name', 'Awa')
+            ->set('telephone', '+226 70 00 00 02')
+            ->set('password', 'motdepasse')
+            ->set('accepte', true)
+            ->call('inscrire')
+            ->assertRedirect('/app');
+    }
+
+    /** La réservation est réservée aux clients : un gérant va toujours à son tableau de bord. */
+    public function test_gerant_ignore_l_espace_choisi_avant_connexion(): void
+    {
+        $espace = Espace::factory()->create();
+        User::factory()->gerant()->create(['telephone' => '+22670000010']);
+
+        Livewire::test(EspaceFiche::class, ['espace' => $espace])->call('choisirCreneau', '10:00')->call('seConnecter');
+
+        Livewire::test(Connexion::class)
+            ->set('telephone', '+22670000010')
+            ->set('password', 'password')
+            ->call('connecter')
+            ->assertRedirect('/gerant');
     }
 
     public function test_inscription_gerant_cree_un_profil_en_attente(): void

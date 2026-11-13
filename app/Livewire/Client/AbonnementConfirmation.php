@@ -8,7 +8,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Écran de confirmation après paiement de l'acompte unique d'un abonnement. */
-#[Layout('components.layouts.ecran', ['fond' => 'bg-white'])]
+#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'etroit' => true])]
 #[Title('Abonnement confirmé')]
 class AbonnementConfirmation extends Component
 {

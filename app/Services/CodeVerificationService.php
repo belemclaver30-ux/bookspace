@@ -55,7 +55,11 @@ class CodeVerificationService
             'expire_at' => now()->addMinutes(self::VALIDITE_MINUTES),
         ]);
 
-        $motif = $objet === 'reinitialisation' ? 'réinitialiser votre mot de passe' : 'confirmer votre nouveau numéro';
+        $motif = match ($objet) {
+            'reinitialisation' => 'réinitialiser votre mot de passe',
+            'reservation' => 'confirmer votre réservation',
+            default => 'confirmer votre nouveau numéro',
+        };
         $this->sms->envoyer(
             $telephone,
             "BookSpace : votre code pour {$motif} est {$code}. Il expire dans " . self::VALIDITE_MINUTES

@@ -207,6 +207,18 @@ class PaiementService
         return $paiement;
     }
 
+    /**
+     * Lien de la page de paiement hébergée par l'agrégateur (Yenga…), tant que
+     * le paiement est en cours. Null si le driver n'en fournit pas (paiement
+     * validé sur le téléphone, ou driver fake).
+     */
+    public function lienHeberge(?Paiement $paiement): ?string
+    {
+        $lien = $paiement?->statut === 'en_cours' ? ($paiement->payload['demande']['instructions'] ?? null) : null;
+
+        return is_string($lien) && str_starts_with($lien, 'https://') ? $lien : null;
+    }
+
     /** Re-synchronise l'état d'un paiement en_cours auprès de l'opérateur. */
     public function synchroniser(Paiement $paiement): Paiement
     {

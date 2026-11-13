@@ -19,7 +19,9 @@ Ouvrir `http://127.0.0.1:8000` (pas `localhost` : `php artisan serve` n'écoute 
 - `routes/web.php` — toutes les pages (composants Livewire pleine page), groupées par rôle : `guest`, `auth`, `role:client`, `role:gerant` (préfixe `gerant/`), `role:admin` (préfixe `admin/`). Auth par **session** (connexion par numéro de téléphone).
 - `app/Livewire/` — un composant par écran :
   - `Auth/` (Connexion, Inscription)
-  - `Client/` (Accueil, EspaceFiche, Reserver, Paiement, Confirmation, MesReservations, ReservationDetail)
+  - `Client/` (Accueil, EspaceFiche, Paiement, Confirmation, MesReservations, ReservationDetail)
+  - `Client/EspaceFiche` — page **publique** d'un espace (`/espaces/{id}`, layout `site`) : photos, infos, choix du créneau (`Concerns/ChoixDuCreneau`, sélection gardée dans l'URL), « Confirmer la réservation » puis fenêtre de paiement de l'acompte. `/espaces/{id}/reserver` redirige vers `#reserver`. Visiteur sans compte : nom + numéro vérifié par code SMS → compte client préparé (`users.compte_provisoire`, sans mot de passe utilisable) et connecté → paiement → il choisit un mot de passe pour suivre la réservation. Un compte préparé se récupère par « mot de passe oublié », jamais par l'inscription. Choisir un mot de passe remet `compte_provisoire` à false (`User::booted`).
+  - `Concerns/RetourApresConnexion` — connexion/inscription lancées depuis un espace (`?retour=/espaces/{id}` ou bouton Confirmer) : le client revient sur l'espace ; gérant/admin vont à leur accueil.
   - `Gerant/` (TableauDeBord, Espaces, EspaceGestion, Reservations, Demandes)
   - `Admin/` (TableauDeBord, Validations, Gerants = coordonnées de versement et reversements, Litiges, Parametres)
   - `Notifications`, `Profil` (communs) ; `Profil/` (Compte = photo, infos, changement de numéro vérifié par SMS, compte de versement Mobile Money du gérant ; Securite = mot de passe, déconnexion des autres appareils, suppression du compte ; Preferences = SMS/rappels ; Aide = FAQ par rôle + contact + signalement → `Litige` ; Favoris (client) ; Revenus (gérant, 12 mois))
@@ -29,7 +31,7 @@ Ouvrir `http://127.0.0.1:8000` (pas `localhost` : `php artisan serve` n'écoute 
   - `Notifications` — notifications dépliables au clic (texte complet + lien vers la page concernée), marquées lues à l'ouverture
 - `resources/views/livewire/` — vues des composants ; `resources/views/onboarding.blade.php` — accueil public.
 - `resources/views/legal/` — conditions d'utilisation et politique de confidentialité (pages publiques `/conditions`, `/confidentialite`). **Projets de texte à faire valider par un juriste.**
-- `resources/views/components/` — composants Blade : `layouts/` (`base`, `ecran` = colonne mobile sans navigation, `client` = barre basse/latérale, `dashboard` = back-office gérant/admin), `graph/` (SVG maison rendus côté serveur : `aire`, `anneau`, `barres`, `jauge`), `icone`, `erreur`, `badge-statut`, `carte-espace`, `cloche`, `retour`, `panneau`, `ligne`, `vide`.
+- `resources/views/components/` — composants Blade : `layouts/` (`base`, `site` = page publique pleine largeur avec en-tête du site, `ecran` = sans navigation : colonne sur mobile, carte large sur ordinateur (`etroit` pour paiement/confirmation/textes, `vitrine` = connexion/inscription coupées en deux), `client` = barre latérale, en tiroir ☰ sur mobile, `dashboard` = back-office gérant/admin), `logo-marque`, `graph/` (SVG maison rendus côté serveur : `aire`, `anneau`, `barres`, `jauge`), `icone`, `erreur`, `badge-statut`, `carte-espace`, `cloche`, `retour`, `panneau`, `ligne`, `vide`.
 - `resources/js/` — `app.js` (démarre Livewire/Alpine), `cartes.js` (cartes Leaflet chargées à la demande : `carteItineraire`, `carteLocalisation`).
 - `resources/css/app.css` — Tailwind v4 + tokens de marque (`@theme`) + classes utilitaires maison (`btn-primaire`, `champ`, `carte`, `puce`…).
 - `app/Support/helpers.php` — aides de vue : `fcfa()`, `date_longue()`, `plage_horaire()`, `libelle_type()`…

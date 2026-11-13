@@ -24,7 +24,7 @@ use Livewire\Component;
  * du code est mémorisée côté serveur (session) : modifier `etape` depuis le
  * navigateur ne permet pas de sauter l'étape du code.
  */
-#[Layout('components.layouts.ecran', ['fond' => 'bg-white'])]
+#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'vitrine' => true])]
 #[Title('Mot de passe oublié')]
 class MotDePasseOublie extends Component
 {

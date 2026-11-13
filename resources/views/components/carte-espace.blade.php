@@ -1,10 +1,10 @@
-@props(['espace'])
+@props(['espace', 'lien' => null])
 {{-- Vignette d'un espace dans la liste d'accueil. --}}
 @php
     $image = $espace->photos->first()?->url ?? \App\Models\Espace::PHOTO_PAR_DEFAUT;
     $musique = $espace->type === 'salle_repetition';
 @endphp
-<a href="/espaces/{{ $espace->id }}" {{ $attributes->merge(['class' => 'mb-3.5 block overflow-hidden rounded-2xl bg-white shadow-carte-lg']) }}>
+<a href="{{ $lien ?? '/espaces/' . $espace->id }}" {{ $attributes->merge(['class' => 'mb-3.5 block overflow-hidden rounded-2xl bg-white shadow-carte-lg']) }}>
     <div class="relative h-40">
         <img src="{{ $image }}" alt="{{ $espace->nom }}" loading="lazy" class="h-full w-full object-cover">
         <span @class([

@@ -7,6 +7,16 @@
             <p class="text-sm text-slate-500">Connectez-vous pour continuer</p>
         </div>
 
+        @if ($espace = $this->espaceVise())
+            <div class="mb-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-3">
+                <img src="{{ $espace->photos->first()?->url ?? \App\Models\Espace::PHOTO_PAR_DEFAUT }}" alt="" class="h-12 w-12 shrink-0 rounded-xl object-cover">
+                <div class="min-w-0 text-[13px] leading-snug text-brand-dark">
+                    Connectez-vous pour réserver
+                    <div class="truncate font-bold">{{ $espace->nom }}</div>
+                </div>
+            </div>
+        @endif
+
         <x-erreur />
 
         <label class="mb-4 block">

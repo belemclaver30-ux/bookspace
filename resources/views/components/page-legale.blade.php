@@ -1,6 +1,6 @@
 @props(['titre', 'miseAJour'])
 {{-- Page de texte légal (conditions, confidentialité) : accessible sans connexion. --}}
-<x-layouts.ecran :title="$titre" fond="bg-white">
+<x-layouts.ecran :title="$titre" fond="bg-white" etroit>
     <div class="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-100 bg-white px-5 pb-4 pt-5">
         <x-retour :href="auth()->check() ? '/profil' : '/inscription'" />
         <h1 class="font-display text-[17px] font-bold text-brand-dark">{{ $titre }}</h1>

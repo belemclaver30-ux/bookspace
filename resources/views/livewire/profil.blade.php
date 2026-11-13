@@ -51,7 +51,7 @@
         @endif
     </div>
 
-    <div @class(['w-full max-w-[460px]', 'px-5 pb-6 pt-4' => $client])>
+    <div @class(['grid w-full items-start gap-x-5 lg:grid-cols-2 xl:grid-cols-3', 'px-5 pb-6 pt-4 lg:px-8 lg:pt-6' => $client, 'max-w-[460px] lg:max-w-none' => ! $client])>
         @foreach ($groupes as $titre => $elements)
             <div class="mb-5">
                 <div class="mb-2 pl-1 text-[11px] font-bold uppercase tracking-[0.5px] text-slate-400">{{ $titre }}</div>
@@ -69,7 +69,7 @@
             </div>
         @endforeach
 
-        <form method="POST" action="/deconnexion" class="mt-2">
+        <form method="POST" action="/deconnexion" class="mt-2 lg:col-span-full lg:max-w-xs">
             @csrf
             <button type="submit" class="btn-contour">Se déconnecter</button>
         </form>
