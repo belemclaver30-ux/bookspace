@@ -272,7 +272,7 @@ class CompteTest extends TestCase
             ->assertHasNoErrors();
 
         $chemin = $user->fresh()->avatar;
-        $this->assertStringEndsWith('.webp', $chemin);
+        $this->assertStringEndsWith('.' . app(\App\Services\ImageConversionService::class)->extension(), $chemin);
         Storage::disk('public')->assertExists($chemin);
         $this->actingAs($user->fresh())->get('/profil')->assertSee($user->fresh()->avatarUrl());
 

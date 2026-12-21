@@ -14,9 +14,18 @@ class ImageConversionService
     private const LARGEUR_MAX = 1920;
     private const QUALITE = 82;
 
+    /**
+     * `webp` quand GD sait l'écrire ; sinon `jpg` (certains PHP, dont celui de
+     * XAMPP pour macOS Intel, sont compilés sans WebP).
+     */
     public function extension(): string
     {
-        return 'webp';
+        return $this->webpDisponible() ? 'webp' : 'jpg';
+    }
+
+    private function webpDisponible(): bool
+    {
+        return function_exists('imagewebp');
     }
 
     /** Renvoie les octets WebP de l'image uploadée (redimensionnée si nécessaire). */
@@ -45,7 +54,12 @@ class ImageConversionService
         $source = $this->redimensionnerSiNecessaire($source, $largeurMax);
 
         ob_start();
-        imagewebp($source, null, self::QUALITE);
+        if ($this->webpDisponible()) {
+            imagewebp($source, null, self::QUALITE);
+        } else {
+            $source = $this->aplatirSurFondBlanc($source);
+            imagejpeg($source, null, self::QUALITE);
+        }
         $donnees = ob_get_clean();
         $dimensions = ['largeur' => imagesx($source), 'hauteur' => imagesy($source)];
         imagedestroy($source);
@@ -76,6 +90,24 @@ class ImageConversionService
         imagedestroy($source);
 
         return $tournee;
+    }
+
+    /**
+     * Le JPEG n'a pas de transparence : sans fond, les zones transparentes
+     * d'un PNG deviendraient noires.
+     *
+     * @param \GdImage $source
+     */
+    private function aplatirSurFondBlanc($source)
+    {
+        $largeur = imagesx($source);
+        $hauteur = imagesy($source);
+        $fond = imagecreatetruecolor($largeur, $hauteur);
+        imagefill($fond, 0, 0, imagecolorallocate($fond, 255, 255, 255));
+        imagecopy($fond, $source, 0, 0, 0, 0, $largeur, $hauteur);
+        imagedestroy($source);
+
+        return $fond;
     }
 
     /** @param \GdImage $source */

@@ -147,7 +147,7 @@ class EspaceGerantTest extends TestCase
         $this->assertSame(2, $espace->photos()->count());
         $premiere = $espace->photos()->firstOrFail();
         Storage::disk('public')->assertExists($premiere->chemin);
-        $this->assertStringEndsWith('.webp', $premiere->chemin);
+        $this->assertStringEndsWith('.' . app(\App\Services\ImageConversionService::class)->extension(), $premiere->chemin);
 
         $composant->call('supprimerPhoto', $premiere->id);
         $this->assertSame(1, $espace->photos()->count());
