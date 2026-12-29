@@ -10,7 +10,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Connexion par numéro de téléphone (TDR §5.1) — session web. */
-#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'vitrine' => true])]
+#[Layout('components.layouts.ecran', ['fond' => 'bg-white', 'vitrine' => true, 'retour' => '/'])]
 #[Title('Connexion')]
 class Connexion extends Component
 {
@@ -19,6 +19,9 @@ class Connexion extends Component
     public string $telephone = '';
 
     public string $password = '';
+
+    /** Décoché (téléphone partagé, cybercafé) : la session se ferme avec le navigateur ou après inactivité. */
+    public bool $souvenir = true;
 
     public function mount(): void
     {
@@ -34,7 +37,7 @@ class Connexion extends Component
 
         $user = $connexions->verifier($this->telephone, $this->password, request()->ip());
 
-        Auth::login($user, remember: true);
+        Auth::login($user, remember: $this->souvenir);
         session()->regenerate();
 
         return $this->redirigerApresConnexion($user);

@@ -9,6 +9,8 @@ use App\Models\Espace;
 use App\Models\Gerant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -135,9 +137,33 @@ class AuthWebTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_se_souvenir_de_moi_est_facultatif(): void
+    {
+        User::factory()->client()->create(['telephone' => '+22670000001', 'remember_token' => null]);
+        $cookie = Auth::guard('web')->getRecallerName();
+
+        $connecter = fn (bool $souvenir) => Livewire::test(Connexion::class)
+            ->assertSet('souvenir', true)
+            ->set('telephone', '+22670000001')
+            ->set('password', 'password')
+            ->set('souvenir', $souvenir)
+            ->call('connecter')
+            ->assertRedirect('/app');
+
+        $connecter(false);
+        $this->assertAuthenticated();
+        $this->assertFalse(Cookie::hasQueued($cookie));
+
+        Auth::logout();
+        Cookie::flushQueuedCookies();
+        $connecter(true);
+        $this->assertTrue(Cookie::hasQueued($cookie));
+    }
+
     public function test_inscription_client(): void
     {
         Livewire::test(Inscription::class)
+            ->set('role', 'client')
             ->set('name', 'Konan Marcel')
             ->set('telephone', '+226 70 00 00 01')
             ->set('password', 'motdepasse')
@@ -215,6 +241,7 @@ class AuthWebTest extends TestCase
         auth()->logout();
         session()->forget('url.intended');
         Livewire::withQueryParams(['retour' => 'https://exemple.com'])->test(Inscription::class)
+            ->set('role', 'client')
             ->set('name', 'Awa')
             ->set('telephone', '+226 70 00 00 02')
             ->set('password', 'motdepasse')
@@ -251,6 +278,27 @@ class AuthWebTest extends TestCase
             ->assertRedirect('/gerant');
 
         $this->assertDatabaseHas('gerants', ['raison_sociale' => 'Studio Harmonie SARL', 'statut_validation' => 'en_attente']);
+    }
+
+    /** Un seul formulaire : le type de compte n'est pas présélectionné et doit être choisi. */
+    public function test_inscription_demande_le_type_de_compte(): void
+    {
+        Livewire::test(Inscription::class)
+            ->assertSet('role', '')
+            ->assertSeeInOrder(['Mot de passe', 'Vous êtes', 'Créer mon compte'])
+            ->assertDontSee('Nom de votre établissement')
+            ->set('name', 'Awa Traoré')
+            ->set('telephone', '+22670000010')
+            ->set('password', 'motdepasse')
+            ->set('accepte', true)
+            ->call('inscrire')
+            ->assertHasErrors('role')
+            ->set('role', 'gerant')
+            ->assertSee('Nom de votre établissement');
+
+        $this->assertDatabaseCount('users', 0);
+
+        Livewire::withQueryParams(['role' => 'gerant'])->test(Inscription::class)->assertSet('role', 'gerant');
     }
 
     public function test_inscription_exige_conditions_et_raison_sociale(): void

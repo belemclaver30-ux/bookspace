@@ -53,6 +53,7 @@ class VisiteGuideeTest extends TestCase
     public function test_l_inscription_declenche_la_visite(): void
     {
         Livewire::test(Inscription::class)
+            ->set('role', 'client')
             ->set('name', 'Moussa Traoré')
             ->set('telephone', '+22670111222')
             ->set('password', 'motdepasse')

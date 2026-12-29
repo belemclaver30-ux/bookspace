@@ -89,6 +89,11 @@ Liste complète : `php artisan route:list --path=api`.
 - `africastalking` (`AT_USERNAME`, `AT_API_KEY`) ou `http` (agrégateur
   générique, `SMS_HTTP_URL`, `SMS_HTTP_TOKEN`).
 
+**Connexion avec Google** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) : créer un
+identifiant OAuth « Application Web » sur <https://console.cloud.google.com> et y
+déclarer l'URI de redirection `{APP_URL}/auth/google/callback`. Sans ces valeurs,
+le bouton est masqué en production.
+
 **Photos** (`PHOTOS_DISK`) : `public` en dev (`php artisan storage:link`),
 `s3` en prod. Les photos sont converties en WebP à l'envoi.
 

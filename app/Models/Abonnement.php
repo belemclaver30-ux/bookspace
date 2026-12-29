@@ -6,6 +6,7 @@ use App\Support\EnregistreAudit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * Classe Abonnement (TDR §8 — amélioration « réservations récurrentes ») :
@@ -74,6 +75,12 @@ class Abonnement extends Model
     public function reservations(): HasMany
     {
         return $this->hasMany(Reservation::class)->orderBy('date_debut');
+    }
+
+    /** Paiements de l'acompte, quelle que soit la séance à laquelle ils sont rattachés. */
+    public function paiements(): HasManyThrough
+    {
+        return $this->hasManyThrough(Paiement::class, Reservation::class);
     }
 
     public function premiereSeance(): ?Reservation

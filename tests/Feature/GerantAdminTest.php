@@ -75,6 +75,8 @@ class GerantAdminTest extends TestCase
 
         \App\Models\Reservation::factory()->for($espace)->create([
             'gerant_id' => $gerant->id, 'statut' => 'confirmee',
+            // Mois courant : c'est la période par défaut des statistiques.
+            'date_debut' => now()->startOfMonth()->setTime(10, 0), 'date_fin' => now()->startOfMonth()->setTime(12, 0),
             'prix_total' => 10000, 'montant_acompte' => 3000, 'montant_commission' => 300,
             'montant_reverse_gerant' => 2700, 'duree_heures' => 2,
         ]);

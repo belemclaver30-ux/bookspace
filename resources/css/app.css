@@ -80,6 +80,39 @@
         @apply mb-1.5 block text-xs font-semibold tracking-[0.3px] text-slate-600;
     }
 
+    /* Feuille blanche des écrans de connexion sur mobile : champs et boutons en pilule. */
+    @media (width < 64rem) {
+        .feuille .champ { @apply rounded-full border-2 border-transparent bg-[#F4F1EF]; }
+        .feuille .champ:focus { @apply border-brand; }
+        .feuille .btn-primaire { @apply rounded-full bg-[#3A0E00] py-[18px] text-[16px]; }
+        .feuille .btn-primaire:disabled { @apply bg-slate-400; }
+        .feuille .btn-contour { @apply rounded-full border-slate-300 py-[17px] text-[16px] text-ink; }
+    }
+
+    /* Boules orange en relief des écrans de connexion. */
+    .sphere {
+        border-radius: 9999px;
+        background: radial-gradient(circle at 32% 24%, #FF6A26 0%, #E84600 38%, #BD3100 78%, #A52A00 100%);
+        box-shadow: 0 14px 34px rgba(90, 21, 0, 0.28);
+    }
+
+    /* Encoche en bas à droite d'une photo (<x-cadre-encoche>) : un coin de la couleur
+       du fond, raccordé au cadre par deux arrondis inversés. */
+    .encoche {
+        @apply absolute -bottom-px -right-px flex h-[65px] w-[65px] items-end justify-end;
+        background: var(--fond, #fff);
+        border-top-left-radius: 34px;
+    }
+    .encoche::before, .encoche::after {
+        content: '';
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background: radial-gradient(circle at 0 0, transparent 23.5px, var(--fond, #fff) 24px);
+    }
+    .encoche::before { right: 0; bottom: calc(100% - 0.5px); }
+    .encoche::after { right: calc(100% - 0.5px); bottom: 0; }
+
     .carte {
         @apply rounded-[14px] bg-white p-4 shadow-carte;
     }

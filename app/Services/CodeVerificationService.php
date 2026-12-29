@@ -58,6 +58,7 @@ class CodeVerificationService
         $motif = match ($objet) {
             'reinitialisation' => 'réinitialiser votre mot de passe',
             'reservation' => 'confirmer votre réservation',
+            'google' => 'confirmer votre numéro',
             default => 'confirmer votre nouveau numéro',
         };
         $this->sms->envoyer(

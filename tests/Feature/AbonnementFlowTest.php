@@ -139,4 +139,73 @@ class AbonnementFlowTest extends TestCase
         $seconde = $abonnement->reservations()->orderBy('date_debut')->skip(1)->first();
         $this->assertSame('annulee', $seconde->fresh()->statut);
     }
+
+    /** Paiement lancé il y a 35 min : le sursis vaut pour toutes les séances, pas seulement la première. */
+    public function test_paiement_en_cours_protege_toutes_les_seances_de_l_expiration(): void
+    {
+        $abonnement = $this->abonnementAvecPaiementEnCours();
+
+        $this->travel(35)->minutes();
+        $this->artisan('reservations:expirer')->assertSuccessful();
+        $this->assertSame(4, $abonnement->reservations()->where('statut', 'en_attente')->count());
+
+        app(PaiementService::class)->confirmerCallback('OP-ABO', true);
+
+        $this->assertSame('confirmee', $abonnement->fresh()->statut);
+        $this->assertSame(4, $abonnement->reservations()->where('statut', 'confirmee')->count());
+        $this->assertDatabaseCount('litiges', 0);
+    }
+
+    public function test_abonnement_au_paiement_abandonne_expire_en_bloc_et_un_paiement_tardif_ouvre_un_litige(): void
+    {
+        $abonnement = $this->abonnementAvecPaiementEnCours();
+
+        $this->travel(65)->minutes();
+        $this->artisan('reservations:expirer')->assertSuccessful();
+
+        $this->assertSame('annulee', $abonnement->fresh()->statut);
+        $this->assertSame(4, $abonnement->reservations()->where('statut', 'annulee')->count());
+        $this->assertSame('echoue', $abonnement->paiements()->sole()->statut);
+        // Une seule notification, pas une par séance.
+        $this->assertDatabaseCount('app_notifications', 2); // enregistré + expiré
+        $this->assertDatabaseHas('app_notifications', ['user_id' => $abonnement->client_id, 'type' => 'abonnement_expire']);
+
+        app(PaiementService::class)->confirmerCallback('OP-ABO', true);
+
+        $this->assertSame('annulee', $abonnement->fresh()->statut);
+        $this->assertSame(0, $abonnement->reservations()->where('statut', 'confirmee')->count());
+        $this->assertDatabaseHas('litiges', ['ouvert_par' => $abonnement->client_id, 'statut' => 'ouvert']);
+    }
+
+    public function test_abonnement_jamais_paye_expire(): void
+    {
+        [$espace, $formule] = $this->espaceAvecFormule();
+        $abonnement = app(AbonnementService::class)
+            ->creer(User::factory()->client()->create(), $espace, $formule, $this->creneauProchain(), 1.0);
+
+        $this->travel(35)->minutes();
+        $this->artisan('reservations:expirer')->assertSuccessful();
+
+        $this->assertSame('annulee', $abonnement->fresh()->statut);
+        $this->assertSame(4, $abonnement->reservations()->where('statut', 'annulee')->count());
+    }
+
+    private function abonnementAvecPaiementEnCours(): \App\Models\Abonnement
+    {
+        config(['bookspace.reservation_expiration_minutes' => 30, 'bookspace.paiement_expiration_minutes' => 60]);
+
+        [$espace, $formule] = $this->espaceAvecFormule();
+        $abonnement = app(AbonnementService::class)
+            ->creer(User::factory()->client()->create(), $espace, $formule, $this->creneauProchain(), 1.0);
+
+        $abonnement->premiereSeance()->paiements()->create([
+            'montant' => $abonnement->montant_acompte,
+            'mode' => 'yenga',
+            'telephone' => '+22670000000',
+            'reference_operateur' => 'OP-ABO',
+            'statut' => 'en_cours',
+        ]);
+
+        return $abonnement;
+    }
 }

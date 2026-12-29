@@ -60,6 +60,7 @@ class CompteService
                 'name' => 'Compte supprimé',
                 'telephone' => "supprime-{$user->id}-" . Str::lower(Str::random(6)),
                 'email' => null,
+                'google_id' => null,
                 'avatar' => null,
                 'password' => Hash::make(Str::random(40)),
                 'remember_token' => null,

@@ -14,6 +14,14 @@ return [
     |
     */
 
+    // Connexion avec Google (https://console.cloud.google.com > Identifiants OAuth).
+    // URI de redirection à y déclarer : {APP_URL}/auth/google/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

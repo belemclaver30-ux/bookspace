@@ -32,7 +32,7 @@
 
     <div class="flex-1 px-6 pb-9 pt-7">
         <div class="mb-7">
-            <h1 class="mb-1.5 font-display text-[26px] font-bold text-brand-dark">{{ $titre }}</h1>
+            <h1 class="mb-1.5 {{ $etape === 'telephone' ? 'max-lg:hidden' : '' }} font-display text-[28px] font-bold leading-tight tracking-[-0.5px] text-ink lg:text-[32px]">{{ $titre }}</h1>
             <p class="text-sm leading-relaxed text-slate-500">
                 @if ($etape === 'code')
                     Si un compte existe pour le <b class="whitespace-nowrap text-ink">{{ $telephone }}</b>, un code à 6 chiffres
@@ -48,11 +48,8 @@
         {{-- ── 1. Numéro ── --}}
         @if ($etape === 'telephone')
             <form wire:submit="envoyerCode">
-                <label class="mb-5 block">
-                    <span class="etiquette">NUMÉRO DE TÉLÉPHONE</span>
-                    <input type="tel" wire:model="telephone" class="champ" placeholder="+226 70 00 00 00" autocomplete="tel" inputmode="tel" required autofocus>
-                </label>
-                <button type="submit" class="btn-primaire" wire:loading.attr="disabled">
+                <x-champ-icone icone="telephone" libelle="Numéro de téléphone" type="tel" wire:model="telephone" placeholder="+226 70 00 00 00" autocomplete="tel" inputmode="tel" required autofocus />
+                <button type="submit" class="btn-primaire max-lg:mt-4" wire:loading.attr="disabled">
                     <span wire:loading.remove wire:target="envoyerCode">Recevoir un code</span>
                     <span wire:loading wire:target="envoyerCode">Envoi…</span>
                 </button>
@@ -71,7 +68,7 @@
 
             <form wire:submit="verifierCode">
                 <label class="mb-5 block">
-                    <span class="etiquette">CODE REÇU PAR SMS</span>
+                    <span class="etiquette">Code reçu par SMS</span>
                     {{-- Validation automatique dès le 6e chiffre (code collé ou proposé par le clavier). --}}
                     <input type="text" wire:model="code" class="champ text-center text-2xl font-bold tracking-[0.5em]" inputmode="numeric"
                            autocomplete="one-time-code" maxlength="6" placeholder="••••••" required autofocus
@@ -113,7 +110,7 @@
             </div>
 
             <form wire:submit="reinitialiser" x-data="{ voir: false }">
-                <label class="mb-2 block" for="nouveau-mdp"><span class="etiquette">NOUVEAU MOT DE PASSE</span></label>
+                <label class="mb-2 block" for="nouveau-mdp"><span class="etiquette">Nouveau mot de passe</span></label>
                 <div class="relative mb-2">
                     <input id="nouveau-mdp" :type="voir ? 'text' : 'password'" type="password" wire:model="password"
                            class="champ pr-14" autocomplete="new-password" minlength="8" required autofocus>

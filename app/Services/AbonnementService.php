@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Abonnement;
 use App\Models\Espace;
 use App\Models\EspaceAbonnementFormule;
+use App\Models\Paiement;
 use App\Models\Parametre;
 use App\Models\Reservation;
 use App\Models\User;
@@ -182,6 +183,51 @@ class AbonnementService
         $this->notifications->abonnementAnnulee($abonnement);
 
         return $abonnement;
+    }
+
+    /**
+     * Acompte non réglé dans le délai (commande `reservations:expirer`) : annule
+     * l'abonnement et toutes ses séances en attente, avec une seule notification.
+     * Un webhook tardif trouvera l'abonnement annulé et ouvrira un litige
+     * (PaiementService::confirmerCallback). Renvoie false s'il n'attendait plus de paiement.
+     */
+    public function expirer(Abonnement $abonnement): bool
+    {
+        $expire = DB::transaction(function () use ($abonnement) {
+            // Relu sous verrou : le paiement a pu être confirmé entre-temps.
+            $verrou = Abonnement::whereKey($abonnement->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($verrou->statut !== 'en_attente') {
+                return false;
+            }
+
+            $annulation = [
+                'statut' => 'annulee',
+                'motif_annulation' => 'Acompte non réglé dans le délai imparti — abonnement expiré.',
+                'annulee_at' => now(),
+            ];
+
+            Paiement::whereIn('reservation_id', $verrou->reservations()->pluck('id'))
+                ->where('statut', 'en_cours')
+                ->update(['statut' => 'echoue']);
+
+            $verrou->update($annulation);
+            $verrou->reservations()->where('statut', 'en_attente')->get()->each(function (Reservation $r) use ($annulation) {
+                $r->update($annulation);
+                $r->journaliser('expiree', ['via' => 'abonnement']);
+            });
+            $verrou->journaliser('expiree');
+
+            return true;
+        });
+
+        $abonnement->refresh();
+
+        if ($expire) {
+            $this->notifications->abonnementExpire($abonnement);
+        }
+
+        return $expire;
     }
 
     /**

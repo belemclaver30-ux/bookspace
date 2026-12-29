@@ -1,10 +1,10 @@
 <div class="flex flex-1 flex-col">
-    <div class="px-6 pt-5"><x-retour href="/" /></div>
+    <div class="hidden px-6 pt-4 lg:block"><x-retour href="/" /></div>
 
-    <form wire:submit="inscrire" class="flex-1 px-6 pb-9 pt-6">
+    <form wire:submit="inscrire" class="flex-1 px-6 pb-9 pt-4">
         <div class="mb-6">
-            <h1 class="mb-1.5 font-display text-[26px] font-bold text-brand-dark">Créer un compte</h1>
-            <p class="text-sm text-slate-500">Rejoignez BookSpace dès aujourd'hui</p>
+            <h1 class="mb-1.5 hidden font-display lg:block text-[30px] font-bold tracking-[-0.5px] text-ink lg:text-[36px]">Créer un compte</h1>
+            <p class="text-[15px] text-slate-600 max-lg:text-center">Un seul formulaire, une minute suffit.</p>
         </div>
 
         @if ($espace = $this->espaceVise())
@@ -19,52 +19,20 @@
 
         <x-erreur />
 
-        <div class="mb-4 flex gap-2.5">
-            @foreach (['client' => 'Client', 'gerant' => 'Gérant'] as $valeur => $libelle)
-                <button type="button" wire:click="$set('role', '{{ $valeur }}')" @class([
-                    'flex-1 rounded-xl p-3 text-[13px] font-semibold',
-                    'border-2 border-brand bg-brand-50 text-brand' => $role === $valeur,
-                    'border-[1.5px] border-slate-200 bg-white text-slate-500' => $role !== $valeur,
-                ]) aria-pressed="{{ $role === $valeur ? 'true' : 'false' }}">
-                    {{ $libelle }}
-                </button>
-            @endforeach
-        </div>
-
-        <label class="mb-4 block">
-            <span class="etiquette">NOM COMPLET</span>
-            <input type="text" wire:model="name" class="champ" placeholder="Konan Yao Marcel" autocomplete="name" required>
-        </label>
-
-        @if ($role === 'gerant')
-            <label class="mb-4 block">
-                <span class="etiquette">RAISON SOCIALE</span>
-                <input type="text" wire:model="raison_sociale" class="champ" placeholder="Studio Harmonie" autocomplete="organization" required>
-            </label>
+        @if (\App\Services\GoogleService::visible())
+            <x-bouton-google />
+            <p class="my-3 text-center text-[14px] text-slate-500">ou</p>
         @endif
 
-        <label class="mb-4 block">
-            <span class="etiquette">NUMÉRO DE TÉLÉPHONE</span>
-            <input type="tel" wire:model="telephone" class="champ" placeholder="+226 70 00 00 00" autocomplete="tel" required>
-        </label>
+        <x-champ-icone icone="utilisateur" libelle="Nom complet" wire:model="name" placeholder="Konan Yao Marcel" autocomplete="name" required />
 
-        <label class="mb-4 block">
-            <span class="etiquette">EMAIL (optionnel)</span>
-            <input type="email" wire:model="email" class="champ" placeholder="email@exemple.com" autocomplete="email">
-        </label>
+        <x-champ-icone icone="telephone" libelle="Numéro de téléphone" type="tel" wire:model="telephone" placeholder="+226 70 00 00 00" autocomplete="tel" required />
 
-        <label class="mb-4 block">
-            <span class="etiquette">MOT DE PASSE</span>
-            <input type="password" wire:model="password" class="champ" placeholder="Min. 8 caractères" autocomplete="new-password" minlength="8" required>
-        </label>
+        <x-champ-icone icone="enveloppe" libelle="E-mail (facultatif)" type="email" wire:model="email" placeholder="email@exemple.com" autocomplete="email" />
 
-        <label class="mb-5 mt-2 flex items-start gap-2">
-            <input type="checkbox" wire:model="accepte" class="mt-0.5 accent-brand">
-            <span class="text-xs leading-normal text-slate-500">
-                J'accepte les <a href="/conditions" class="font-semibold text-brand underline">Conditions d'utilisation</a>
-                et la <a href="/confidentialite" class="font-semibold text-brand underline">Politique de confidentialité</a>
-            </span>
-        </label>
+        <x-champ-icone icone="cadenas" libelle="Mot de passe" type="password" wire:model="password" placeholder="Min. 8 caractères" autocomplete="new-password" minlength="8" required />
+
+        @include('livewire.auth._type-de-compte')
 
         <button type="submit" class="btn-primaire" wire:loading.attr="disabled">
             <span wire:loading.remove wire:target="inscrire">Créer mon compte</span>

@@ -1,49 +1,56 @@
-@props(['title' => null, 'fond' => 'bg-slate-50', 'vitrine' => false, 'etroit' => false])
+@props(['title' => null, 'fond' => 'bg-slate-50', 'vitrine' => false, 'etroit' => false, 'retour' => null])
 {{--
     Écran plein (sans navigation).
     - Mobile : colonne centrée.
     - Bureau (≥ 1024 px) : carte large sur fond gris (étroite avec `etroit` : paiement,
       confirmation, texte à lire) ; avec `vitrine` (connexion,
-      inscription…), écran coupé en deux : visuel de marque à gauche, formulaire à droite
-      (sur mobile, ce visuel devient un bandeau au-dessus du formulaire).
+      inscription…), carte blanche sur fond orange : disque de bienvenue et sphères à gauche,
+      formulaire à droite. Sur mobile : titre de la page centré sur fond orange, puis le
+      formulaire dans une feuille blanche arrondie (`.feuille` : champs et boutons en pilule).
+      `retour` : destination de secours du bouton retour affiché sur l'en-tête mobile.
       overflow-clip (et non hidden) : les en-têtes et barres « sticky » restent collants.
 --}}
 <x-layouts.base :title="$title">
     @if ($vitrine)
-        <div class="flex min-h-dvh {{ $fond }}">
-            <div aria-hidden="true" class="sticky top-0 hidden h-dvh w-[46%] max-w-[720px] shrink-0 overflow-hidden bg-[#5A1500] lg:block">
-                <div class="absolute inset-0 bg-cover bg-center"
-                     style="background-image: url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1400&q=80&auto=format&fit=crop')"></div>
-                <div class="absolute inset-0 bg-gradient-to-t from-[#3A0E00] via-[#3A0E00]/45 to-[#3A0E00]/20"></div>
-                <a href="/" class="absolute left-10 top-9 flex items-center gap-3">
-                    <x-logo-marque />
-                    <div class="font-display text-xl font-extrabold text-white">BookSpace</div>
-                </a>
-                <div class="absolute inset-x-10 bottom-12">
-                    <p class="text-balance font-display text-[clamp(26px,4.4vh,38px)] font-extrabold leading-[1.15] tracking-[-0.6px] text-white">
-                        Studios et terrains de Ouagadougou, réservés en quelques secondes.
-                    </p>
-                    <p class="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">
-                        Disponibilités en temps réel, acompte par Mobile Money, zéro double réservation.
-                    </p>
+        <div class="flex min-h-dvh bg-brand lg:items-center lg:justify-center lg:bg-linear-to-br lg:from-brand-dark lg:to-[#5A1500] lg:p-8">
+            <div class="relative flex w-full flex-col overflow-clip lg:min-h-[640px] lg:bg-white lg:max-w-[1180px] lg:flex-row lg:rounded-[28px] lg:shadow-[0_30px_80px_rgba(40,10,0,0.45)]">
+                {{-- Mobile : titre de la page sur fond orange. --}}
+                <div class="relative shrink-0 px-6 pb-[100px] pt-[max(16px,env(safe-area-inset-top))] text-center text-white lg:hidden">
+                    <div aria-hidden="true" class="absolute -left-[136px] top-[76px] h-[190px] w-[190px] rounded-full bg-gold"></div>
+                    <div aria-hidden="true" class="absolute -right-[130px] top-[128px] h-[200px] w-[200px] rounded-full bg-[#3A0E00]"></div>
+                    <div class="relative flex h-10 items-center justify-center">
+                        @if ($retour)
+                            <div class="absolute left-0"><x-retour :href="$retour" /></div>
+                        @endif
+                        <a href="/" class="font-display text-[17px] font-extrabold">BookSpace</a>
+                    </div>
+                    <h1 class="relative mx-auto mt-6 max-w-[7em] text-balance font-display text-[32px] font-bold leading-[1.12] tracking-[-0.6px]">{{ $title }}</h1>
                 </div>
-            </div>
-            <div class="flex min-h-dvh flex-1 justify-center lg:items-center">
-                <div class="relative flex min-h-dvh w-full max-w-[440px] flex-col lg:min-h-0 lg:py-10">
-                    {{-- Mobile : le même visuel de marque, en bandeau au-dessus du formulaire. --}}
-                    <div aria-hidden="true" class="relative h-[150px] shrink-0 overflow-hidden bg-[#5A1500] lg:hidden">
-                        <div class="absolute inset-0 bg-cover bg-center"
-                             style="background-image: url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=900&q=80&auto=format&fit=crop')"></div>
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#3A0E00] via-[#3A0E00]/50 to-[#3A0E00]/20"></div>
-                        <div class="absolute left-5 top-[max(16px,env(safe-area-inset-top))] flex items-center gap-2.5">
-                            <x-logo-marque :taille="34" />
-                            <span class="font-display text-[17px] font-extrabold text-white">BookSpace</span>
-                        </div>
-                        <p class="absolute inset-x-5 bottom-4 font-display text-[17px] font-bold leading-snug text-white">
-                            Studios et terrains de Ouagadougou, réservés en quelques secondes.
+
+                {{-- Ordinateur : grand disque et sphères. --}}
+                <div class="relative hidden w-[50%] shrink-0 lg:block">
+                    <div aria-hidden="true" class="sphere absolute -left-[20%] -top-[130px] aspect-square w-[116%]"></div>
+                    <div aria-hidden="true" class="sphere absolute right-[6%] top-[54%] h-[200px] w-[200px]"></div>
+                    <div aria-hidden="true" class="sphere absolute -bottom-[110px] -left-[110px] h-[290px] w-[290px]"></div>
+
+                    <div class="relative px-14 pt-12 text-white">
+                        <a href="/" class="inline-flex items-center gap-2.5" aria-label="BookSpace, accueil">
+                            <span class="flex rounded-xl ring-2 ring-white/70"><x-logo-marque :taille="36" class="shadow-none!" /></span>
+                            <span class="font-display text-[18px] font-extrabold">BookSpace</span>
+                        </a>
+                        <p class="mt-20 font-display text-[52px] font-extrabold leading-none tracking-[-1.2px]">Bienvenue</p>
+                        <p class="mt-4 max-w-[15em] font-display text-[20px] font-semibold leading-snug">
+                            Studios et terrains de Ouagadougou
+                        </p>
+                        <p class="mt-3 max-w-[330px] text-[16px] leading-relaxed">
+                            Choisissez un créneau libre et bloquez-le avec un acompte par Mobile Money.
                         </p>
                     </div>
-                    {{ $slot }}
+                </div>
+
+                <div aria-hidden="true" class="sphere absolute -bottom-[80px] -right-[80px] hidden h-[160px] w-[160px] lg:block"></div>
+                <div class="feuille relative -mt-11 flex flex-1 flex-col rounded-t-[40px] bg-white pt-5 lg:mt-0 lg:justify-center lg:rounded-none lg:bg-transparent lg:py-8">
+                    <div class="mx-auto w-full max-w-[460px]">{{ $slot }}</div>
                 </div>
             </div>
         </div>

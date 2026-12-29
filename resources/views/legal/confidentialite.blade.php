@@ -12,6 +12,7 @@
     <h2>1. Données collectées</h2>
     <ul>
         <li><strong>Compte</strong> : nom, numéro de téléphone, adresse e-mail (facultative), mot de passe (conservé sous forme hachée, jamais en clair) ; pour un gérant, la raison sociale.</li>
+        <li><strong>Connexion avec Google</strong> (facultative) : nom, adresse e-mail et identifiant de votre compte Google. BookSpace n'accède ni à vos messages, ni à vos contacts, ni à votre mot de passe Google.</li>
         <li><strong>Réservations</strong> : espace, date, créneau, montants, demandes d'annulation ou de report, avis et signalements.</li>
         <li><strong>Paiement</strong> : montant, statut et référence de la transaction Mobile Money. BookSpace ne reçoit ni ne conserve votre code secret Mobile Money.</li>
         <li><strong>Espaces</strong> (gérants) : description, photos, adresse et position géographique de l'espace.</li>

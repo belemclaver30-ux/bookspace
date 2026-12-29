@@ -177,6 +177,20 @@ class NotificationService
         }
     }
 
+    public function abonnementExpire(Abonnement $abonnement): void
+    {
+        $abonnement->loadMissing('espace', 'client');
+
+        $this->notifier(
+            $abonnement->client,
+            'abonnement_expire',
+            'Abonnement expiré',
+            "Votre abonnement {$abonnement->reference} pour « {$abonnement->espace->nom} » a été annulé : "
+            . "l'acompte n'a pas été réglé à temps. Les créneaux sont de nouveau disponibles.",
+            ['abonnement_id' => $abonnement->id],
+        );
+    }
+
     public function abonnementAnnulee(Abonnement $abonnement): void
     {
         $abonnement->loadMissing('espace.gerant.user', 'client');

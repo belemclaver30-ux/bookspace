@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Web\GoogleController;
 use App\Livewire\Admin;
 use App\Livewire\Auth\Connexion;
 use App\Livewire\Auth\Inscription;
+use App\Livewire\Auth\InscriptionGoogle;
 use App\Livewire\Auth\MotDePasseOublie;
 use App\Livewire\Client;
 use App\Livewire\Gerant;
@@ -35,6 +37,10 @@ Route::middleware('guest')->group(function () {
     Route::view('/', 'onboarding')->name('onboarding');
     Route::get('connexion', Connexion::class)->name('login');
     Route::get('inscription', Inscription::class)->name('inscription');
+    // Connexion avec Google (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)
+    Route::get('auth/google', [GoogleController::class, 'rediriger'])->name('google');
+    Route::get('auth/google/callback', [GoogleController::class, 'retour'])->name('google.retour');
+    Route::get('inscription/google', InscriptionGoogle::class)->name('inscription.google');
     Route::get('mot-de-passe-oublie', MotDePasseOublie::class)->name('mot-de-passe-oublie');
 });
 
